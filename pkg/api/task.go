@@ -185,5 +185,5 @@ func deleteTaskHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// отправляем задачу JSON
-	writeJSON(w, map[string]string{}, http.StatusNoContent)
+	writeJSON(w, map[string]string{}, http.StatusOK)
 }
