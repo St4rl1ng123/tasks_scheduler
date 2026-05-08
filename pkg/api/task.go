@@ -24,6 +24,10 @@ func taskHandler(w http.ResponseWriter, r *http.Request) {
 		// Delete - удалить задачу
 	case http.MethodDelete:
 		deleteTaskHandler(w, r)
+	default:
+		// отправляем код 405
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		w.Write([]byte("Method not allowed"))
 	}
 }
 
@@ -36,7 +40,7 @@ func getTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if id == "" {
 		writeJSON(w, map[string]string{
 			"error": "Не указан идентификатор",
-		})
+		}, http.StatusBadRequest)
 		return
 	}
 
@@ -46,11 +50,11 @@ func getTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJSON(w, map[string]string{
 			"error": "Задача не найдена",
-		})
+		}, http.StatusNotFound)
 		return
 	}
 	// отправляем задачу JSON
-	writeJSON(w, task)
+	writeJSON(w, task, http.StatusOK)
 }
 
 func putTaskHandler(w http.ResponseWriter, r *http.Request) {
@@ -63,7 +67,7 @@ func putTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJSON(w, map[string]string{
 			"error": "invalid json",
-		})
+		}, http.StatusBadRequest)
 		return
 	}
 
@@ -71,7 +75,7 @@ func putTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if task.Title == "" {
 		writeJSON(w, map[string]string{
 			"error": "title is required",
-		})
+		}, http.StatusBadRequest)
 		return
 	}
 
@@ -79,7 +83,7 @@ func putTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if task.ID == "" {
 		writeJSON(w, map[string]string{
 			"error": "id is required",
-		})
+		}, http.StatusBadRequest)
 		return
 	}
 
@@ -88,7 +92,7 @@ func putTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJSON(w, map[string]string{
 			"error": err.Error(),
-		})
+		}, http.StatusBadRequest)
 		return
 	}
 
@@ -97,11 +101,11 @@ func putTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJSON(w, map[string]string{
 			"error": err.Error(),
-		})
+		}, http.StatusInternalServerError)
 		return
 	}
 	// отправляем пустой JSON - служит сигналом успешном запросе
-	writeJSON(w, map[string]string{})
+	writeJSON(w, map[string]string{}, http.StatusOK)
 }
 
 func doneTaskHandler(w http.ResponseWriter, r *http.Request) {
@@ -112,7 +116,7 @@ func doneTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if id == "" {
 		writeJSON(w, map[string]string{
 			"error": "Не указан идентификатор",
-		})
+		}, http.StatusBadRequest)
 		return
 	}
 
@@ -121,7 +125,7 @@ func doneTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJSON(w, map[string]string{
 			"error": err.Error(),
-		})
+		}, http.StatusNotFound)
 		return
 	}
 
@@ -132,11 +136,11 @@ func doneTaskHandler(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			writeJSON(w, map[string]string{
 				"error": err.Error(),
-			})
+			}, http.StatusBadRequest)
 			return
 		}
 		// всё хорошо - возвращаем пустой JSON
-		writeJSON(w, map[string]string{})
+		writeJSON(w, map[string]string{}, http.StatusOK)
 		return
 	}
 	// задача периодическая - считаем следующую дату
@@ -144,7 +148,7 @@ func doneTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJSON(w, map[string]string{
 			"error": err.Error(),
-		})
+		}, http.StatusBadRequest)
 		return
 	}
 
@@ -153,11 +157,11 @@ func doneTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJSON(w, map[string]string{
 			"error": err.Error(),
-		})
+		}, http.StatusInternalServerError)
 		return
 	}
 	// всё хорошо - возвращаем пустой JSON
-	writeJSON(w, map[string]string{})
+	writeJSON(w, map[string]string{}, http.StatusOK)
 }
 
 func deleteTaskHandler(w http.ResponseWriter, r *http.Request) {
@@ -169,7 +173,7 @@ func deleteTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if id == "" {
 		writeJSON(w, map[string]string{
 			"error": "Не указан идентификатор",
-		})
+		}, http.StatusBadRequest)
 		return
 	}
 
@@ -177,9 +181,9 @@ func deleteTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJSON(w, map[string]string{
 			"error": err.Error(),
-		})
+		}, http.StatusInternalServerError)
 		return
 	}
 	// отправляем задачу JSON
-	writeJSON(w, map[string]string{})
+	writeJSON(w, map[string]string{}, http.StatusNoContent)
 }

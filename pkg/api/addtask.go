@@ -14,9 +14,11 @@ import (
 )
 
 // функция ответа JSON
-func writeJSON(w http.ResponseWriter, data any) {
+func writeJSON(w http.ResponseWriter, data any, status int) {
 	// устанавливаем тип контента
 	w.Header().Set("Content-Type", "application/json; charset=UTF-8")
+	// HTTP статус
+	w.WriteHeader(status)
 	// кодируем данные и отправляем ответ
 	json.NewEncoder(w).Encode(data)
 }
@@ -75,7 +77,7 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJSON(w, map[string]string{
 			"error": err.Error(),
-		})
+		}, http.StatusBadRequest)
 		return
 	}
 
@@ -83,7 +85,7 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if task.Title == "" {
 		writeJSON(w, map[string]string{
 			"error": "title is required",
-		})
+		}, http.StatusBadRequest)
 		return
 	}
 
@@ -91,7 +93,7 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if err := checkDate(&task); err != nil {
 		writeJSON(w, map[string]string{
 			"error": err.Error(),
-		})
+		}, http.StatusInternalServerError)
 		return
 	}
 
@@ -101,10 +103,10 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJSON(w, map[string]string{
 			"error": err.Error(),
-		})
+		}, http.StatusInternalServerError)
 		return
 	}
 
 	// отправялем JSON with ID добавленной задачей
-	writeJSON(w, map[string]int64{"id": id}) // делаем ID in JSON
+	writeJSON(w, map[string]int64{"id": id}, http.StatusOK) // делаем ID in JSON
 }

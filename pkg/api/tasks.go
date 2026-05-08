@@ -20,7 +20,7 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJSON(w, map[string]string{
 			"error": err.Error(),
-		})
+		}, http.StatusInternalServerError)
 		return
 	}
 
@@ -33,5 +33,5 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	// отправляем JSON
 	writeJSON(w, TasksResponse{
 		Tasks: tasks,
-	})
+	}, http.StatusOK)
 }

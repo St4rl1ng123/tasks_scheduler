@@ -107,9 +107,9 @@ func Tasks(limit int, search string) ([]*Task, error) {
 		// добавляем задачу в слайс
 		tasks = append(tasks, task)
 	}
-	// чтобы "tasks": null - делаем
-	if tasks == nil {
-		tasks = []*Task{}
+	// проверяем курсор на наличие ошибок
+	if err = rows.Err(); err != nil {
+		return nil, err
 	}
 	// возвращаем список задач
 	return tasks, nil
